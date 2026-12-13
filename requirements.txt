@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+polars
+datasets
+pydantic
+pydantic-settings
+httpx
+jinja2

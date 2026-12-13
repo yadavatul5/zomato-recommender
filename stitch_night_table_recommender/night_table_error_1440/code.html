@@ -1,0 +1,190 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Night Table — Error</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ink-charcoal': '#121212',
+        'graphite': '#1C1C1C',
+        'soft-graphite': '#232323',
+        'lifted-graphite': '#2A2A2A',
+        'night-line': '#3A3A3A',
+        'dim-line': '#2E2E2E',
+        'zomato-ember': '#E23744',
+        'deep-ember': '#C81E32',
+        'ember-ink': '#9E1526',
+        'warm-white': '#F5F2EE',
+        'warm-gray': '#B8B0A8',
+        'dust': '#8A827A',
+        'amber-night': '#2A2116',
+        'muted-gold': '#C9A15B',
+        'wine-night': '#2A1616',
+        'dusty-rose': '#D97A72',
+        'leaf-night': '#1B2A1F',
+        'soft-green': '#8FCB9B',
+      },
+      borderRadius: {
+        'card': '12px',
+        'input': '10px',
+        'pill': '999px',
+        'sm': '6px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'meta': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'app-title': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'section-title': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '650' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'meta-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="min-h-[1024px] bg-ink-charcoal text-warm-white font-body flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- AppHeader -->
+  <header data-component-id="app-header" class="w-full bg-graphite border-b border-dim-line">
+    <div class="max-w-[1180px] mx-auto px-xl py-xl flex flex-col gap-sm">
+      <div class="flex items-center gap-sm">
+        <span class="inline-flex items-center justify-center w-5 h-5 rounded-pill bg-wine-night border border-zomato-ember/50 text-zomato-ember" aria-hidden="true">
+          <svg class="w-3 h-3" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5l1.6 4.4L14 7.5l-4.4 1.6L8 13.5l-1.6-4.4L2 7.5l4.4-1.6L8 1.5z"></path></svg>
+        </span>
+        <span class="font-label text-label-md text-warm-gray tracking-tight" data-design-text-token="label-md">Night Table</span>
+      </div>
+      <div class="flex flex-col gap-xs">
+        <h1 class="font-title text-app-title text-warm-white text-balance" data-design-text-token="app-title">Find your next meal</h1>
+        <p class="font-body text-body-md text-warm-gray tabular-nums" data-design-text-token="body-md">AI-ranked picks from the Bengaluru catalog · 12,494 places</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Two-Column Body -->
+  <main class="flex-1 w-full max-w-[1180px] mx-auto px-xl py-2xl grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-2xl items-start">
+
+    <!-- PreferencePanel (still usable) -->
+    <aside data-component-id="preference-panel" class="w-full lg:sticky lg:top-xl rounded-card bg-graphite border border-night-line p-xl shadow-[0_4px_16px_rgba(0,0,0,0.28)]">
+      <h2 class="font-title text-section-title text-warm-white mb-lg" data-design-text-token="section-title">Your preferences</h2>
+      <form class="flex flex-col gap-lg" novalidate>
+        <div class="flex flex-col gap-sm">
+          <label for="location-select" class="font-label text-label-md text-warm-white" data-design-text-token="label-md">Location</label>
+          <select id="location-select" class="w-full min-h-[44px] px-md py-sm rounded-input bg-soft-graphite border border-night-line text-warm-white font-body text-body-md">
+            <option value>Any locality</option>
+            <option value="Banashankari" selected>Banashankari</option>
+            <option value="Indiranagar">Indiranagar</option>
+            <option value="Koramangala">Koramangala</option>
+            <option value="BTM">BTM</option>
+            <option value="HSR">HSR</option>
+            <option value="Whitefield">Whitefield</option>
+            <option value="Jayanagar">Jayanagar</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-sm">
+          <span class="font-label text-label-md text-warm-white" data-design-text-token="label-md">Budget</span>
+          <div class="flex flex-wrap gap-sm" role="group" aria-label="Budget">
+            <button type="button" aria-pressed="false" class="inline-flex items-center justify-center min-h-[36px] px-md py-xs rounded-pill bg-graphite text-warm-gray border border-night-line"><span class="font-label text-label-md" data-design-text-token="label-md">Any</span></button>
+            <button type="button" aria-pressed="false" class="inline-flex items-center justify-center min-h-[36px] px-md py-xs rounded-pill bg-graphite text-warm-gray border border-night-line"><span class="font-label text-label-md" data-design-text-token="label-md">Under ₹500</span></button>
+            <button type="button" aria-pressed="true" class="inline-flex items-center justify-center min-h-[36px] px-md py-xs rounded-pill bg-deep-ember text-warm-white border border-zomato-ember"><span class="font-label text-label-md" data-design-text-token="label-md">₹500–₹1,499</span></button>
+            <button type="button" aria-pressed="false" class="inline-flex items-center justify-center min-h-[36px] px-md py-xs rounded-pill bg-graphite text-warm-gray border border-night-line"><span class="font-label text-label-md" data-design-text-token="label-md">₹1,500+</span></button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-sm">
+          <label for="cuisine-input" class="font-label text-label-md text-warm-white" data-design-text-token="label-md">Cuisine</label>
+          <input id="cuisine-input" type="text" value="Chinese" placeholder="e.g. North Indian" class="w-full min-h-[44px] px-md py-sm rounded-input bg-soft-graphite border border-night-line text-warm-white placeholder:text-dust font-body text-body-md">
+          <div class="flex flex-wrap gap-xs pt-xs">
+            <button type="button" class="inline-flex items-center justify-center min-h-[32px] px-md py-xs rounded-pill bg-soft-graphite text-warm-gray border border-dim-line"><span class="font-meta text-meta-sm" data-design-text-token="meta-sm">North Indian</span></button>
+            <button type="button" class="inline-flex items-center justify-center min-h-[32px] px-md py-xs rounded-pill bg-soft-graphite text-warm-gray border border-dim-line"><span class="font-meta text-meta-sm" data-design-text-token="meta-sm">Chinese</span></button>
+            <button type="button" class="inline-flex items-center justify-center min-h-[32px] px-md py-xs rounded-pill bg-soft-graphite text-warm-gray border border-dim-line"><span class="font-meta text-meta-sm" data-design-text-token="meta-sm">Italian</span></button>
+            <button type="button" class="inline-flex items-center justify-center min-h-[32px] px-md py-xs rounded-pill bg-soft-graphite text-warm-gray border border-dim-line"><span class="font-meta text-meta-sm" data-design-text-token="meta-sm">Cafe</span></button>
+            <button type="button" class="inline-flex items-center justify-center min-h-[32px] px-md py-xs rounded-pill bg-soft-graphite text-warm-gray border border-dim-line"><span class="font-meta text-meta-sm" data-design-text-token="meta-sm">Andhra</span></button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-sm">
+          <label for="rating-select" class="font-label text-label-md text-warm-white" data-design-text-token="label-md">Minimum rating</label>
+          <select id="rating-select" class="w-full min-h-[44px] px-md py-sm rounded-input bg-soft-graphite border border-night-line text-warm-white font-body text-body-md">
+            <option value="0">Any rating</option>
+            <option value="3.5">3.5 and above</option>
+            <option value="4.0" selected>4.0 and above</option>
+            <option value="4.5">4.5 and above</option>
+            <option value="5.0">5.0</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-sm">
+          <label for="notes-input" class="font-label text-label-md text-warm-white" data-design-text-token="label-md">Anything else?</label>
+          <textarea id="notes-input" rows="3" maxlength="500" placeholder="family-friendly, quick service, quiet dinner" class="w-full px-md py-sm rounded-input bg-soft-graphite border border-night-line text-warm-white placeholder:text-dust font-body text-body-md resize-none"></textarea>
+          <div class="flex justify-end">
+            <span class="font-meta text-meta-sm text-dust tabular-nums" data-design-text-token="meta-sm">0 / 500</span>
+          </div>
+        </div>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-sm min-h-[44px] px-xl py-md rounded-input bg-deep-ember text-warm-white hover:bg-ember-ink active:bg-ember-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-zomato-ember focus-visible:outline-offset-2 transition-colors duration-state-change ease-state-change shadow-[0_4px_14px_rgba(0,0,0,0.3)]">
+          <span class="font-label text-label-md" data-design-text-token="label-md">Recommend</span>
+        </button>
+      </form>
+    </aside>
+
+    <!-- ResultsCanvas: ErrorBanner -->
+    <section data-component-id="results-canvas" aria-label="Recommendation error" class="min-w-0 flex flex-col gap-lg">
+      <div role="alert" data-component-id="banner-error" data-component-type="banner" data-component-variant="error" class="flex items-start gap-md rounded-card bg-wine-night border border-dusty-rose px-lg py-md">
+        <span class="material-symbols-outlined text-dusty-rose text-[20px] shrink-0 mt-0.5" aria-hidden="true">error</span>
+        <p class="font-body text-body-md text-warm-white" data-design-text-token="body-md">
+          Recommendations are temporarily unavailable. Try again in a moment.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer data-component-id="app-footer" class="w-full border-t border-dim-line py-xl px-xl mt-2xl">
+    <div class="max-w-[1180px] mx-auto">
+      <p class="font-meta text-meta-sm text-dust" data-design-text-token="meta-sm">Ratings, votes and prices come from the catalog. The AI ranks and explains.</p>
+    </div>
+  </footer>
+
+
+
+</body></html>

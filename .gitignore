@@ -1,0 +1,11 @@
+.env
+data/*
+!data/catalog.parquet
+!data/catalog.meta.json
+.venv/
+.uvtool/
+.pythons/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
