@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -37,8 +39,13 @@ def test_index_renders_form_and_assets(client):
         "Aurelia",
         "Finding your table",
         "Bengaluru",
+        "<title>Aurelia · Bengaluru</title>",
     ):
         assert control in html
+    assert "{{" not in html
+    template = Path(__file__).resolve().parents[1] / "app" / "web" / "templates" / "index.html"
+    assert "{{ city }}" not in template.read_text(encoding="utf-8")
+    assert "Bengaluru" in template.read_text(encoding="utf-8")
     assert 'href="/static/styles.css"' in html
     assert 'src="/static/config.js"' in html
     assert 'src="/static/app.js"' in html

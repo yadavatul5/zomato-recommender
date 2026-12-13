@@ -8,7 +8,7 @@ This guide deploys Aurelia for free on **Render**:
 
 The browser loads the page from the static site. The page then calls the FastAPI service. Local development still uses one process: Uvicorn serves both the page and the API.
 
-Railway remains configured in `railway.toml` if you later want the API there. This walkthrough uses Render for both pieces because the page can no longer go on Vercel.
+Railway remains configured in `railway.toml` if you later want the API there. This walkthrough hosts both the page and the API on Render.
 
 ## What gets deployed
 

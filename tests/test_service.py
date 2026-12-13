@@ -346,13 +346,27 @@ async def test_trimmed_candidates_are_the_only_valid_ids():
     assert dropped not in [r.id for r in res.recommendations]
 
 
-async def test_trimming_never_goes_below_target():
+async def test_trimming_continues_below_requested_limit_when_needed():
+    from app.recommend.ratelimit import estimate_tokens
+
+    store = make_store(count=20)
+    settings = Settings(_env_file=None, llm_max_prompt_tokens=1000)
+    llm = FakeLLM(out("S."))
+    await RecommendationService(store, llm, settings).recommend(req(limit=5))
+    sent = llm.calls[0][0]
+    sent_ids = prompt_candidate_ids(llm)
+    assert estimate_tokens(sent) <= 1000
+    assert 1 <= len(sent_ids) < 5
+    assert sent_ids == ids(store)[: len(sent_ids)]
+
+
+async def test_trimming_stops_at_one_candidate_when_budget_is_impossible():
     store = make_store(count=20)
     settings = Settings(_env_file=None, llm_max_prompt_tokens=1)  # impossible budget
     llm = FakeLLM(out("S."))
     res = await RecommendationService(store, llm, settings).recommend(req(limit=4))
-    assert len(prompt_candidate_ids(llm)) == 4
-    assert len(res.recommendations) == 4
+    assert prompt_candidate_ids(llm) == ids(store)[:1]
+    assert len(res.recommendations) == 1
 
 
 async def test_identical_request_is_served_from_cache_without_llm_call():

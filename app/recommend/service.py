@@ -94,14 +94,27 @@ class RecommendationService:
             return cached
 
         # Keep the prompt inside the per-minute token budget by dropping the lowest-scored
-        # candidates (the shortlist is already best-first) until it fits.
+        # candidates (the shortlist is already best-first) until it fits. Keep shrinking
+        # below the requested count when that is the only way to stay inside the budget,
+        # and stop at one candidate so a ranking call still has someone to return.
         messages = build_messages(req, shortlist, target, relaxations)
+        min_keep = 1
         while (
             estimate_tokens(messages) > self.settings.llm_max_prompt_tokens
-            and len(shortlist) > target
+            and len(shortlist) > min_keep
         ):
-            shortlist = shortlist[: max(target, len(shortlist) - 2)]
+            shortlist = shortlist[: max(min_keep, len(shortlist) - 2)]
+            target = min(req.limit, len(shortlist))
             messages = build_messages(req, shortlist, target, relaxations)
+        if estimate_tokens(messages) > self.settings.llm_max_prompt_tokens:
+            logger.warning(
+                "request_id=%s prompt_tokens_est=%d still exceeds llm_max_prompt_tokens=%d "
+                "with shortlist=%d",
+                request_id,
+                estimate_tokens(messages),
+                self.settings.llm_max_prompt_tokens,
+                len(shortlist),
+            )
         by_id = {r.id: r for r in shortlist}
         logger.info(
             "request_id=%s candidates=%d shortlist=%d prompt_tokens_est=%d",

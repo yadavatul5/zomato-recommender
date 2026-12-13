@@ -286,7 +286,7 @@ Each phase leaves the repository in a runnable, tested state before the next pha
 - LLM quota protection (Groq `openai/gpt-oss-120b`: 30 req/min, 1K req/day, 8K tokens/min, 200K tokens/day):
   - `app/recommend/ratelimit.py` — `LLMRateLimiter` keeps rolling 60 s and 24 h windows of requests and tokens. Every HTTP attempt (initial, retry, repair) reserves `estimated prompt tokens + max_tokens` first, then the reservation is replaced by the provider's `usage.total_tokens`. A call that would breach a limit waits up to `LLM_RATE_LIMIT_MAX_WAIT_SECONDS`, otherwise fails fast with `LLMRateLimitError(retry_after)` without touching the network.
   - A provider `429` with `Retry-After <= 3s` is retried once; a longer `Retry-After` fails fast (no wasted request) and blocks the limiter for that period.
-  - `RecommendationService` trims the lowest-scored candidates until the prompt fits `LLM_MAX_PROMPT_TOKENS` (never below the requested count) and caches identical requests for `RECOMMENDATION_CACHE_TTL_SECONDS`.
+  - `RecommendationService` trims the lowest-scored candidates until the prompt fits `LLM_MAX_PROMPT_TOKENS`, shrinking below the requested count when needed and stopping at one candidate, and caches identical requests for `RECOMMENDATION_CACHE_TTL_SECONDS`.
   - API maps `LLMRateLimitError` to `503` with a `Retry-After` header (other LLM failures stay `502`).
 - Logging (in `app/main.py` / `app/api/recommendations.py`):
   - Generate per-request `request_id`.
