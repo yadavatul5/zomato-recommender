@@ -1,6 +1,6 @@
 # Deployment
 
-This guide deploys Aurelia for free on **Render**:
+Aurelia is live on **Render**:
 
 - **Render Static Site** serves the page in `frontend/`.
 - **Render Web Service** runs the FastAPI app.
@@ -8,7 +8,24 @@ This guide deploys Aurelia for free on **Render**:
 
 The browser loads the page from the static site. The page then calls the FastAPI service. Local development still uses one process: Uvicorn serves both the page and the API.
 
-Railway remains configured in `railway.toml` if you later want the API there. This walkthrough hosts both the page and the API on Render.
+Railway remains configured in `railway.toml` if you later want the API there. The current hosts for both the page and the API are on Render.
+
+## Live URLs
+
+| Piece | Host | URL |
+| --- | --- | --- |
+| Page | Render Static Site `aurelia` | [https://aurelia-xbry.onrender.com/](https://aurelia-xbry.onrender.com/) |
+| FastAPI app | Render Web Service `aurelia-api` | [https://aurelia-api-ymh2.onrender.com](https://aurelia-api-ymh2.onrender.com) |
+| GitHub repo | Private | [https://github.com/yadavatul5/zomato-recommender](https://github.com/yadavatul5/zomato-recommender) |
+
+Both services deploy from the `master` branch. Auto-deploy is on. The latest live deploys are commit `4561a76`.
+
+Dashboards:
+
+- Page: [https://dashboard.render.com/static/srv-dcffpo8473hc73ahgbgg](https://dashboard.render.com/static/srv-dcffpo8473hc73ahgbgg)
+- API: [https://dashboard.render.com/web/srv-dcffpm29lscs738plsdg](https://dashboard.render.com/web/srv-dcffpm29lscs738plsdg)
+
+The page build writes `https://aurelia-api-ymh2.onrender.com` into `frontend/static/config.js`. Locally, that file leaves the API base empty.
 
 ## What gets deployed
 
@@ -23,9 +40,9 @@ The serving catalog is already built. Render does not download the Hugging Face 
 
 ## Prerequisites
 
-1. A GitHub account. The project has no commits yet, so create the first commit and push it before Render can deploy from Git.
-2. A [Render](https://render.com/) account on the Hobby plan.
-3. A Groq API key from [https://console.groq.com/keys](https://console.groq.com/keys).
+1. Access to the private GitHub repo `yadavatul5/zomato-recommender`.
+2. A [Render](https://render.com/) account that can fetch that repo.
+3. A Groq API key from [https://console.groq.com/keys](https://console.groq.com/keys), already stored on the API service as `LLM_API_KEY`.
 4. These files present in the repository:
    - `data/catalog.parquet`
    - `data/catalog.meta.json`
@@ -41,67 +58,68 @@ cp .env.example .env
 python -m app.catalog.ingest
 ```
 
-## 1. Put the project on GitHub
+## 1. GitHub
 
-From the project root:
+The repository is already on GitHub:
 
 ```bash
-git add .
+git remote -v
 git status
-git commit -m "Add Aurelia app and Render deploy config"
-gh repo create zomato-recommender --source=. --private --push
+git ls-files data
 ```
 
-Use a public repository if you prefer. Confirm that `git ls-files data` lists `data/catalog.parquet` and `data/catalog.meta.json`.
-
-Render deploys from this repository. Later commits to the default branch redeploy automatically once each service is connected.
-
-## 2. Deploy the API on Render
-
-1. Open [https://dashboard.render.com/select-repo?type=web](https://dashboard.render.com/select-repo?type=web).
-2. Connect GitHub if Render asks, then select this repository.
-3. Create a **Web Service** with:
-   - name: `aurelia-api`
-   - language: **Python 3**
-   - branch: the default branch
-   - instance type: **Free**
-   - build command: `pip install -r requirements.txt`
-   - start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-   - health check path: `/health`
-4. Add the values below. Copy them from `.env.example`. Paste the real Groq key into `LLM_API_KEY`.
-
-   | Variable | Value |
-   | --- | --- |
-   | `PYTHON_VERSION` | `3.12.8` |
-   | `LLM_BASE_URL` | `https://api.groq.com/openai/v1` |
-   | `LLM_API_KEY` | your Groq key |
-   | `LLM_MODEL` | `openai/gpt-oss-120b` |
-   | `LLM_TIMEOUT_SECONDS` | `20` |
-   | `LLM_OVERALL_DEADLINE_SECONDS` | `45` |
-   | `LLM_RESPONSE_FORMAT` | `json_schema` |
-   | `LLM_REASONING_EFFORT` | `low` |
-   | `LLM_MAX_TOKENS` | `1536` |
-   | `LLM_RPM_LIMIT` | `30` |
-   | `LLM_RPD_LIMIT` | `1000` |
-   | `LLM_TPM_LIMIT` | `8000` |
-   | `LLM_TPD_LIMIT` | `200000` |
-   | `LLM_RATE_LIMIT_MAX_WAIT_SECONDS` | `15` |
-   | `LLM_MAX_PROMPT_TOKENS` | `3500` |
-   | `RECOMMENDATION_CACHE_TTL_SECONDS` | `600` |
-   | `RECOMMENDATION_CACHE_MAX_ENTRIES` | `256` |
-   | `CORS_ORIGINS` | `*` |
-   | `CATALOG_PATH` | `data/catalog.parquet` |
-
-   Render sets `PORT`. Leave it unset in the variable list.
-
-5. Deploy. Render gives a URL such as `https://aurelia-api.onrender.com`.
-6. Wait until the deploy is live. The health check is `GET /health`.
-
-Check the API:
+`git ls-files data` should list `data/catalog.parquet` and `data/catalog.meta.json`. Push to `master` redeploys both Render services.
 
 ```bash
-curl https://aurelia-api.onrender.com/health
-curl https://aurelia-api.onrender.com/api/meta
+git push origin master
+```
+
+If you need a new repository instead, create it and connect the Render services to that repo.
+
+## 2. API service
+
+The live API is the Render Web Service `aurelia-api`:
+
+- URL: `https://aurelia-api-ymh2.onrender.com`
+- language: **Python 3**
+- branch: `master`
+- instance type: **Free**
+- region: Oregon
+- build command: `pip install -r requirements.txt`
+- start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- health check path: `/health`
+
+The service already has the API environment. Copy values from `.env.example` if you recreate it. Keep the real Groq key only on Render, as `LLM_API_KEY`.
+
+| Variable | Value |
+| --- | --- |
+| `PYTHON_VERSION` | `3.12.8` |
+| `LLM_BASE_URL` | `https://api.groq.com/openai/v1` |
+| `LLM_API_KEY` | Groq key, set on Render |
+| `LLM_MODEL` | `openai/gpt-oss-120b` |
+| `LLM_TIMEOUT_SECONDS` | `20` |
+| `LLM_OVERALL_DEADLINE_SECONDS` | `45` |
+| `LLM_RESPONSE_FORMAT` | `json_schema` |
+| `LLM_REASONING_EFFORT` | `low` |
+| `LLM_MAX_TOKENS` | `1536` |
+| `LLM_RPM_LIMIT` | `30` |
+| `LLM_RPD_LIMIT` | `1000` |
+| `LLM_TPM_LIMIT` | `8000` |
+| `LLM_TPD_LIMIT` | `200000` |
+| `LLM_RATE_LIMIT_MAX_WAIT_SECONDS` | `15` |
+| `LLM_MAX_PROMPT_TOKENS` | `3500` |
+| `RECOMMENDATION_CACHE_TTL_SECONDS` | `600` |
+| `RECOMMENDATION_CACHE_MAX_ENTRIES` | `256` |
+| `CORS_ORIGINS` | `*` |
+| `CATALOG_PATH` | `data/catalog.parquet` |
+
+Render sets `PORT`. Leave it unset in the variable list.
+
+Check the live API:
+
+```bash
+curl https://aurelia-api-ymh2.onrender.com/health
+curl https://aurelia-api-ymh2.onrender.com/api/meta
 ```
 
 `/health` should return `"status": "ok"` and `"catalog_loaded": true`. `/api/meta` should return Bengaluru localities and cuisines.
@@ -110,37 +128,37 @@ The first request after the free service sleeps can take about a minute.
 
 If startup fails, open the Render logs. The usual cause is a missing catalog file or a budget-threshold mismatch with `data/catalog.meta.json`.
 
-## 3. Deploy the frontend on Render
+To recreate the API later, open [https://dashboard.render.com/select-repo?type=web](https://dashboard.render.com/select-repo?type=web), select this repository, and use the settings above.
 
-Deploy the API first so you have the service URL.
+## 3. Frontend service
 
-1. Open [https://dashboard.render.com/select-repo?type=static](https://dashboard.render.com/select-repo?type=static).
-2. Select the same GitHub repository.
-3. Render can also read `render.yaml`. Whether you use the Blueprint or the Static Site form, set:
-   - name: `aurelia`
-   - branch: the default branch
-   - build command: `node scripts/write-frontend-config.mjs`
-   - publish directory: `frontend`
-4. Add these environment variables. They are available at build time:
+The live page is the Render Static Site `aurelia`:
 
-   | Variable | Value |
-   | --- | --- |
-   | `SKIP_INSTALL_DEPS` | `true` |
-   | `API_BASE_URL` | `https://aurelia-api.onrender.com` |
+- URL: `https://aurelia-xbry.onrender.com`
+- branch: `master`
+- build command: `node scripts/write-frontend-config.mjs`
+- publish directory: `frontend`
 
-   `SKIP_INSTALL_DEPS` stops Render from installing the Python packages in `requirements.txt`. The page has no npm dependencies. Use the API HTTPS URL with no trailing slash. The build writes that URL into `frontend/static/config.js`. The page then calls `/api/meta` and `/api/recommendations` on the API service.
+Build-time environment variables:
 
-5. Deploy. Render gives a URL such as `https://aurelia.onrender.com`.
+| Variable | Value |
+| --- | --- |
+| `SKIP_INSTALL_DEPS` | `true` |
+| `API_BASE_URL` | `https://aurelia-api-ymh2.onrender.com` |
 
-Open that URL. The header should show the Bengaluru catalog count, and the locality list should fill in. Choose a locality and press **Recommend**.
+`SKIP_INSTALL_DEPS` stops Render from installing the Python packages in `requirements.txt`. The page has no npm dependencies. Use the API HTTPS URL with no trailing slash. The build writes that URL into `frontend/static/config.js`. The page then calls `/api/meta` and `/api/recommendations` on the API service.
+
+Open [https://aurelia-xbry.onrender.com/](https://aurelia-xbry.onrender.com/). The header should show the Bengaluru catalog count, and the locality list should fill in. Choose a locality and press **Recommend**.
 
 If you change `API_BASE_URL`, redeploy the static site. The value is written at build time.
 
 A Blueprint created from `render.yaml` wires `API_BASE_URL` to the API service automatically.
 
+To recreate the page later, open [https://dashboard.render.com/select-repo?type=static](https://dashboard.render.com/select-repo?type=static), select this repository, and use the settings above. Render can also read `render.yaml`.
+
 ## 4. Check the live site
 
-1. Open the static site URL.
+1. Open [https://aurelia-xbry.onrender.com/](https://aurelia-xbry.onrender.com/).
 2. Confirm the locality dropdown is populated.
 3. Submit a request, for example locality `Indiranagar`, budget up to ₹2,000, minimum rating `4.0`.
 4. Confirm five cards appear, each with a catalog name, rating, cost, and explanation.
@@ -148,8 +166,8 @@ A Blueprint created from `render.yaml` wires `API_BASE_URL` to the API service a
 Also confirm the API accepts the static site origin:
 
 ```bash
-curl -i -H "Origin: https://aurelia.onrender.com" \
-  https://aurelia-api.onrender.com/api/meta
+curl -i -H "Origin: https://aurelia-xbry.onrender.com" \
+  https://aurelia-api-ymh2.onrender.com/api/meta
 ```
 
 The response should include `access-control-allow-origin: *`.
@@ -193,12 +211,13 @@ printf '// Empty on the local FastAPI server, where the page and API share an or
 | --- | --- |
 | API deploy fails at startup | `data/catalog.parquet` is in the Git commit. Logs mention the catalog path. |
 | `/health` is down | Render logs. The process must listen on `$PORT`. The first request after sleep can take about a minute. |
-| Static page loads, localities do not | `API_BASE_URL` matches the API URL, then redeploy the static site. The API may still be waking up. |
+| Static page loads, localities do not | `API_BASE_URL` matches `https://aurelia-api-ymh2.onrender.com`, then redeploy the static site. The API may still be waking up. |
 | Browser console shows a CORS error | API `CORS_ORIGINS` is `*`, or it lists the exact static site origin. |
 | Recommend returns 502 | `LLM_API_KEY`, `LLM_BASE_URL`, and `LLM_MODEL` are set on the API service. |
 | Recommend returns 503 | Groq quota is busy, or the API is still waking up. Retry after the `Retry-After` delay. |
 | Page still calls the static site origin | The static build did not receive `API_BASE_URL`. Set it and redeploy. |
 | Static build installs Python packages | `SKIP_INSTALL_DEPS` is `true`. |
+| Render cannot fetch the repo | The GitHub repo is private. Connect the GitHub account that can read `yadavatul5/zomato-recommender`. |
 
 ## Files used by the hosts
 

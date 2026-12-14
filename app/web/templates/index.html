@@ -1,196 +1,381 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software" data-radius="round" data-ground="sky" data-buttons="solid" data-motion>
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Aurelia · Bengaluru</title>
+  <meta name="description" content="Aurelia ranks Bengaluru restaurants from a catalog of 12,494 places by locality, cuisine, rating and budget for two.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Aurelia · Bengaluru">
+  <meta property="og:description" content="Restaurant recommendations for Bengaluru from 12,494 catalog places.">
+  <meta property="og:image" content="/static/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="site-kind" content="software">
+  <meta name="page-type" content="software">
+  <meta name="theme-color" content="#121212">
+  <!-- <link rel="canonical" href="https://aurelia-xbry.onrender.com/"> -->
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/static/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/assets/system.css">
+  <link rel="stylesheet" href="/static/assets/ui/cards.css">
+  <link rel="stylesheet" href="/static/assets/motion/motion.css">
+  <link rel="stylesheet" href="/static/assets/backgrounds/backgrounds.css">
+  <link rel="stylesheet" href="/static/assets/layout/layout.css">
+  <link rel="stylesheet" href="/static/assets/icons/icon.css">
+  <link rel="stylesheet" href="/static/assets/moments/iris-opens/moment.css">
+  <style>
+:root {
+  --p-bg: #121212; --p-surface: #1c1c1c; --p-ink: #f5f2ee; --p-muted: #b8b0a8;
+  --p-accent: #e23744; --p-accent-ink: #000000; --p-action: #e23744; --p-action-ink: #000000;
+  --p-inv-bg: #f5f2ee; --p-inv-surface: #e3e0dc; --p-inv-ink: #121212; --p-inv-muted: #5e5d5c;
+  --p-inv-accent: #e23744; --p-inv-accent-ink: #111111; --p-inv-action: #e23744; --p-inv-action-ink: #111111;
+  --font-display: "Onest", system-ui, sans-serif;
+  --font-text: "Onest", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+}
+  </style>
   <link rel="stylesheet" href="/static/styles.css">
+  <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+  <script src="/static/assets/backgrounds/backgrounds.js"></script>
+  <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+  <link rel="modulepreload" href="/static/assets/moments/moments.js">
+  <link rel="modulepreload" href="/static/assets/moments/lib.js">
+  <link rel="modulepreload" href="/static/assets/moments/iris-opens/moment.js">
 </head>
 <body>
-  <header class="app-header">
-    <div class="header-inner">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
-            <path d="M8 1.5l1.6 4.4L14 7.5l-4.4 1.6L8 13.5l-1.6-4.4L2 7.5l4.4-1.6L8 1.5z"></path>
-          </svg>
-        </span>
-        <h1 class="brand-name">Aurelia</h1>
-      </div>
-      <p class="subheading">Find your next meal</p>
-      <p class="tagline">
-        AI-ranked picks from the Bengaluru catalog
-        <span id="catalog-count" class="tabular"></span>
-      </p>
+<!-- type: software
+     deal: brand dark #121212 / ink #F5F2EE / accent #E23744 (client colours; the red stays); type onest;
+     hero collage; nav-centre; footer-dark; close-word; rhythm surface-pairs; buttons solid; mark arc;
+     ground sky; effect silk-folds on the hero art; grounds recommend bg-mist, ranking ground-surface, questions bg-dots;
+     moment iris-opens on ranking
+     The dark charcoal ground and Zomato red stay: they are the client's own colours. -->
+
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>Aurelia</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#recommend">Preferences</a></div>
+      <div class="nav__item"><a class="nav__link" href="#ranking">Ranking</a></div>
+      <div class="nav__item"><a class="nav__link" href="#questions">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="#recommend">Recommend places</a>
     </div>
-  </header>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
 
-  <main class="layout">
-    <aside class="panel" aria-labelledby="form-title">
-      <h2 id="form-title">Your preferences</h2>
-      <noscript>
-        <p class="form-error">Turn on JavaScript to load localities and request recommendations.</p>
-      </noscript>
-      <form id="pref-form" novalidate>
-        <div class="field">
-          <label for="location">Location</label>
-          <select id="location" name="location">
-            <option value="">Any locality</option>
-          </select>
+<main id="top">
+  <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <h1 id="hero-h">Restaurant recommendations in Bengaluru</h1>
+        <p class="hero__lead">Aurelia filters 12,494 catalog restaurants by locality, cuisine, rating and budget for two, then ranks five places and writes why each one fits.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="#recommend">Recommend places<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
         </div>
-
-        <div class="field rating-field">
-          <div class="rating-header">
-            <label for="max_cost">Budget <span class="label-note">(for two)</span></label>
-            <output id="max_cost_value" class="rating-value tabular" for="max_cost">Up to ₹2,000</output>
+        <p class="hero__proof">Ratings, votes and cost for two come from the catalog<span id="catalog-count" class="tabular"></span>.</p>
+      </div>
+      <div class="hero__art span-6 start-7" data-fx="silk-folds" data-fx-seed="17" role="img" aria-label="Aurelia preference form with locality, budget for two, cuisine and minimum rating">
+        <div class="ly-piece ly-piece--main pref-window" aria-hidden="true">
+          <div class="pref-window__bar"><span>Aurelia · Preferences</span></div>
+          <div class="pref-window__body">
+            <p class="pref-window__label">Location</p>
+            <p class="pref-window__field">Any locality</p>
+            <p class="pref-window__label">Budget for two</p>
+            <p class="pref-window__field">Up to ₹2,000</p>
+            <p class="pref-window__label">Cuisine</p>
+            <p class="pref-window__field">North Indian</p>
+            <p class="pref-window__label">Minimum rating</p>
+            <p class="pref-window__field">4.0 and above</p>
+            <p class="pref-window__cta">Recommend places</p>
           </div>
-          <input id="max_cost" name="max_cost" type="range" min="1000" max="5000" step="500"
-                 value="2000" aria-valuetext="Up to ₹2,000 for two">
         </div>
+        <div class="ly-piece ly-piece--note pref-note" aria-hidden="true" data-ly-steps="700">
+          <p class="pref-note__title">Catalog facts</p>
+          <p data-step>12,494 places</p>
+          <p data-step>93 localities</p>
+          <p data-step>106 cuisines</p>
+        </div>
+      </div>
+    </div></div>
+  </section>
 
-        <div class="field">
-          <label for="cuisine">Cuisine</label>
-          <div class="cuisine-combo">
-            <input id="cuisine" name="cuisine" type="text" list="cuisine-options"
-                   maxlength="200" autocomplete="off" placeholder="e.g. North Indian"
-                   role="combobox" aria-autocomplete="list" aria-expanded="false"
-                   aria-controls="cuisine-menu">
-            <button id="cuisine-toggle" class="cuisine-toggle" type="button"
-                    aria-label="Show cuisine list" aria-expanded="false" aria-controls="cuisine-menu">
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                <path fill="currentColor" d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"></path>
+  <section class="section bg-mist" id="recommend" aria-labelledby="form-title" style="--h: 2; --hm: 2">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="form-title">Bengaluru restaurant preferences</h2>
+        <p>Choose a locality or a cuisine, then Recommend places. Ratings, votes and prices stay as the catalog lists them.</p>
+      </div>
+      <div class="app-layout grid">
+        <aside class="pref-panel span-5" aria-labelledby="form-title">
+          <noscript>
+            <p class="form-error">Turn on JavaScript to load localities and request recommendations.</p>
+          </noscript>
+          <form id="pref-form" class="pref-form" novalidate>
+            <div class="field">
+              <label for="location">Location</label>
+              <select id="location" name="location">
+                <option value="">Any locality</option>
+              </select>
+            </div>
+
+            <div class="field rating-field">
+              <div class="rating-header">
+                <label for="max_cost">Budget <span class="label-note">(for two)</span></label>
+                <output id="max_cost_value" class="rating-value tabular" for="max_cost">Up to ₹2,000</output>
+              </div>
+              <input id="max_cost" name="max_cost" type="range" min="1000" max="5000" step="500"
+                     value="2000" aria-valuetext="Up to ₹2,000 for two">
+            </div>
+
+            <div class="field">
+              <label for="cuisine">Cuisine</label>
+              <div class="cuisine-combo">
+                <input id="cuisine" name="cuisine" type="text" list="cuisine-options"
+                       maxlength="200" autocomplete="off" placeholder="e.g. North Indian"
+                       role="combobox" aria-autocomplete="list" aria-expanded="false"
+                       aria-controls="cuisine-menu">
+                <button id="cuisine-toggle" class="cuisine-toggle" type="button"
+                        aria-label="Show cuisine list" aria-expanded="false" aria-controls="cuisine-menu">
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                    <path fill="currentColor" d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"></path>
+                  </svg>
+                </button>
+                <ul id="cuisine-menu" class="cuisine-menu" role="listbox" hidden></ul>
+              </div>
+              <datalist id="cuisine-options"></datalist>
+              <div id="cuisine-chips" class="chips" role="group" aria-label="Cuisine suggestions"></div>
+            </div>
+
+            <div class="field rating-field">
+              <div class="rating-header">
+                <label for="min_rating">Minimum rating</label>
+                <output id="min_rating_value" class="rating-value tabular" for="min_rating">4.0 and above</output>
+              </div>
+              <input id="min_rating" name="min_rating" type="range" min="0" max="5" step="0.5"
+                     value="4.0" aria-valuetext="4.0 and above">
+              <div class="rating-scale" aria-hidden="true">
+                <span>Any</span>
+                <span>5</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="additional_preferences">Anything else?</label>
+              <textarea id="additional_preferences" name="additional_preferences" rows="3"
+                        maxlength="500"
+                        placeholder="family-friendly, quick service, quiet dinner"></textarea>
+              <div class="counter-row">
+                <span id="notes-counter" class="counter tabular">0 / 500</span>
+              </div>
+            </div>
+
+            <p id="form-error" class="form-error" role="alert" hidden></p>
+
+            <div class="submit-wrap">
+              <button id="submit" type="submit" class="btn btn--primary primary" disabled>
+                <span id="submit-label">Recommend places</span>
+                <span id="submit-dots" class="dots" hidden aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </span>
+              </button>
+            </div>
+          </form>
+        </aside>
+
+        <section id="results" class="results span-6 start-7" aria-live="polite" aria-busy="false" aria-label="Recommendations">
+          <div class="catalog-visual" data-ui role="img" aria-label="Aurelia catalog facts: 12,494 places, 93 localities, 106 cuisines">
+            <p class="catalog-visual__kicker">Bengaluru catalog</p>
+            <p class="catalog-visual__stat">12,494 restaurants</p>
+            <p>93 localities and 106 cuisines. Ratings, votes and cost for two stay as the catalog lists them.</p>
+          </div>
+          <div id="idle-state" class="state-card">
+            <span class="state-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"></path>
               </svg>
-            </button>
-            <ul id="cuisine-menu" class="cuisine-menu" role="listbox" hidden></ul>
-          </div>
-          <datalist id="cuisine-options"></datalist>
-          <div id="cuisine-chips" class="chips" role="group" aria-label="Cuisine suggestions"></div>
-        </div>
-
-        <div class="field rating-field">
-          <div class="rating-header">
-            <label for="min_rating">Minimum rating</label>
-            <output id="min_rating_value" class="rating-value tabular" for="min_rating">4.0 and above</output>
-          </div>
-          <input id="min_rating" name="min_rating" type="range" min="0" max="5" step="0.5"
-                 value="4.0" aria-valuetext="4.0 and above">
-          <div class="rating-scale" aria-hidden="true">
-            <span>Any</span>
-            <span>5</span>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="additional_preferences">Anything else?</label>
-          <textarea id="additional_preferences" name="additional_preferences" rows="3"
-                    maxlength="500"
-                    placeholder="family-friendly, quick service, quiet dinner"></textarea>
-          <div class="counter-row">
-            <span id="notes-counter" class="counter tabular">0 / 500</span>
-          </div>
-        </div>
-
-        <p id="form-error" class="form-error" role="alert" hidden></p>
-
-        <div class="submit-wrap">
-          <button id="submit" type="submit" class="primary" disabled>
-            <span id="submit-label">Recommend</span>
-            <span id="submit-dots" class="dots" hidden aria-hidden="true">
-              <span></span><span></span><span></span>
             </span>
-          </button>
-        </div>
-      </form>
-    </aside>
+            <h3>Ready when you are</h3>
+            <p>Choose a locality or a cuisine, then press Recommend places.</p>
+          </div>
 
-    <section id="results" class="results" aria-live="polite" aria-busy="false" aria-label="Recommendations">
-      <div id="idle-state" class="state-card">
-        <span class="state-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-            <path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"></path>
-          </svg>
-        </span>
-        <h2>Ready when you are</h2>
-        <p>Choose a locality or cuisine, then press Recommend.</p>
+          <div id="loading-state" hidden>
+            <div class="results-header">
+              <h3>Top recommendations</h3>
+              <p id="loading-filters" class="meta tabular"></p>
+            </div>
+            <div class="loader-card" role="status">
+              <span class="loader-orb" aria-hidden="true">
+                <span class="loader-ring"></span>
+                <span class="loader-ring loader-ring-inner"></span>
+                <span class="loader-core"></span>
+              </span>
+              <h3>Finding your table</h3>
+              <p>Ranking places that fit these preferences.</p>
+            </div>
+            <div id="skeletons" class="cards" aria-hidden="true"></div>
+          </div>
+
+          <div id="error-banner" class="banner banner-error" role="alert" hidden>
+            <span class="banner-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"></path>
+              </svg>
+            </span>
+            <p id="error-text"></p>
+          </div>
+
+          <div id="success-state" hidden>
+            <div class="results-header">
+              <h3>Top recommendations</h3>
+              <p id="results-meta" class="meta tabular"></p>
+            </div>
+            <div id="relaxation-banner" class="banner banner-info" role="status" hidden>
+              <span class="banner-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"></path>
+                </svg>
+              </span>
+              <div id="relaxation-copy"></div>
+            </div>
+            <div id="summary" class="summary-card" hidden>
+              <p></p>
+            </div>
+            <ol id="cards" class="cards"></ol>
+          </div>
+
+          <div id="empty-state" class="empty-wrap" hidden>
+            <div class="results-header">
+              <h3>Top recommendations</h3>
+              <p id="empty-meta" class="meta tabular"></p>
+            </div>
+            <div class="state-card">
+              <span class="state-icon state-icon-lg" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                  <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zm.88-2.36L9.5 10.77l-.88.87-.71-.71.88-.87-.87-.88.71-.71.87.88.88-.88.71.71-.88.88.88.87-.71.71z"></path>
+                </svg>
+              </span>
+              <h3>No places match these filters</h3>
+              <p id="empty-copy"></p>
+              <button id="clear-filters" type="button" class="btn btn--primary primary">Clear extra filters</button>
+            </div>
+          </div>
+        </section>
       </div>
-
-      <div id="loading-state" hidden>
-        <div class="results-header">
-          <h2>Top recommendations</h2>
-          <p id="loading-filters" class="meta tabular"></p>
-        </div>
-        <div class="loader-card" role="status">
-          <span class="loader-orb" aria-hidden="true">
-            <span class="loader-ring"></span>
-            <span class="loader-ring loader-ring-inner"></span>
-            <span class="loader-core"></span>
-          </span>
-          <h3>Finding your table</h3>
-          <p>Ranking places that fit this evening’s preferences.</p>
-        </div>
-        <div id="skeletons" class="cards" aria-hidden="true"></div>
-      </div>
-
-      <div id="error-banner" class="banner banner-error" role="alert" hidden>
-        <span class="banner-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"></path>
-          </svg>
-        </span>
-        <p id="error-text"></p>
-      </div>
-
-      <div id="success-state" hidden>
-        <div class="results-header">
-          <h2>Top recommendations</h2>
-          <p id="results-meta" class="meta tabular"></p>
-        </div>
-        <div id="relaxation-banner" class="banner banner-info" role="status" hidden>
-          <span class="banner-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"></path>
-            </svg>
-          </span>
-          <div id="relaxation-copy"></div>
-        </div>
-        <div id="summary" class="summary-card" hidden>
-          <p></p>
-        </div>
-        <ol id="cards" class="cards"></ol>
-      </div>
-
-      <div id="empty-state" class="empty-wrap" hidden>
-        <div class="results-header">
-          <h2>Top recommendations</h2>
-          <p id="empty-meta" class="meta tabular"></p>
-        </div>
-        <div class="state-card">
-          <span class="state-icon state-icon-lg" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-              <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zm.88-2.36L9.5 10.77l-.88.87-.71-.71.88-.87-.87-.88.71-.71.87.88.88-.88.71.71-.88.88.88.87-.71.71z"></path>
-            </svg>
-          </span>
-          <h3>No places match these filters</h3>
-          <p id="empty-copy"></p>
-          <button id="clear-filters" type="button" class="primary">Clear extra filters</button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="app-footer">
-    <div class="footer-inner">
-      <p>Ratings, votes and prices come from the catalog. The AI ranks and explains.</p>
     </div>
-  </footer>
+  </section>
 
-  <script src="/static/app.js" defer></script>
+  <section class="section ground-surface g2" id="ranking" data-moment="iris-opens" data-moment-opts='{"from": "base"}' aria-labelledby="ranking-h" style="--h: 2; --hm: 2">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="ranking-h">How Aurelia ranks restaurants</h2>
+          <p>The catalog is filtered first. The model then ranks the shortlist and explains each place from catalog facts.</p>
+        </div>
+        <ol class="rows rank-steps">
+          <li><span class="rows__name">Filter the catalog</span><p>Location and minimum rating stay as you set them. Budget and cuisine can widen only when fewer than five places match.</p></li>
+          <li><span class="rows__name">Score the shortlist</span><p>Each place is scored from its rating and vote count, then capped at 20 candidates.</p></li>
+          <li><span class="rows__name">Rank five places</span><p>The model orders the shortlist. Names, ratings, votes and cost for two are copied back from the catalog.</p></li>
+        </ol>
+      </div>
+      <div class="group fill">
+        <div class="rank-visual fill" data-ui role="img" aria-label="Aurelia ranking path from catalog filter to five Bengaluru restaurants">
+          <p class="catalog-visual__kicker">Ranking path</p>
+          <ol>
+            <li>Filter the Bengaluru catalog</li>
+            <li>Score rating and votes</li>
+            <li>Return five restaurants</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-dots" id="questions" aria-labelledby="questions-h">
+    <div class="wrap grid">
+      <div class="span-5">
+        <div class="section-head">
+          <h2 id="questions-h">Questions</h2>
+          <p>What Aurelia uses, and what it leaves unchanged.</p>
+        </div>
+        <div class="catalog-visual" data-ui role="img" aria-label="Aurelia keeps catalog ratings, votes and cost for two unchanged">
+          <p class="catalog-visual__kicker">Catalog fields</p>
+          <p class="catalog-visual__stat">Rating, votes, cost</p>
+          <p>Aurelia copies these Bengaluru restaurant fields back from the catalog.</p>
+        </div>
+      </div>
+      <div class="faq span-6 start-7">
+        <div class="faq__item">
+          <h3>What does Aurelia need before it ranks?</h3>
+          <p>A locality, a cuisine, or both. Budget and minimum rating are optional.</p>
+        </div>
+        <div class="faq__item">
+          <h3>Where do ratings and prices come from?</h3>
+          <p>The Bengaluru catalog. Aurelia copies rating, votes and cost for two from that catalog.</p>
+        </div>
+        <div class="faq__item">
+          <h3>What if fewer than five Bengaluru restaurants match?</h3>
+          <p>Aurelia may widen the budget band, then cuisine matching. Location and minimum rating stay as you set them.</p>
+        </div>
+        <div class="faq__item">
+          <h3>Can I set a restaurant budget for two?</h3>
+          <p>Yes. The budget slider runs from ₹1,000 to ₹5,000 for two, and starts at ₹2,000.</p>
+        </div>
+        <div class="faq__item">
+          <h3>What does a restaurant explanation include?</h3>
+          <p>Two or three sentences that cite catalog fields such as rating, votes, cuisines and cost for two.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div>
+          <h2 id="close-h">Recommend places in Bengaluru</h2>
+          <p class="t-lead">Set a locality or a cuisine, then read five ranked places from the catalog.</p>
+        </div>
+        <a class="btn btn--primary" href="#recommend">Recommend places<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">Aurelia</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>Aurelia</a>
+          <p class="footer__lede">Restaurant recommendations for Bengaluru.</p>
+        </div>
+        <div class="span-2 start-7 footer__col"><h3>Preferences</h3><ul><li><a href="#recommend">Your preferences</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Ranking</h3><ul><li><a href="#ranking">How ranking works</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Questions</h3><ul><li><a href="#questions">Questions</a></li><li><a href="#contact">Recommend places</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Aurelia</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/static/assets/system.js"></script>
+<script type="module" src="/static/assets/motion/motion.js"></script>
+<script type="module" src="/static/assets/layout/layout.js"></script>
+<script src="/static/config.js" defer></script>
+<script src="/static/app.js" defer></script>
 </body>
 </html>

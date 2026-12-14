@@ -25,6 +25,8 @@
 
   let cuisineOptions = [];
   let cuisineActiveIndex = -1;
+  let locationOptions = [];
+  let locationActiveIndex = -1;
   let inFlight = false;
   let requestId = 0;
   let metaReady = false;
@@ -32,6 +34,16 @@
   function apiUrl(path) {
     const base = String(window.AURELIA_API_BASE || "").replace(/\/$/, "");
     return base + path;
+  }
+
+  function icon(name, sizeClass) {
+    const source = document.querySelector('[data-icon="' + name + '"]');
+    if (!source) return null;
+    const node = source.cloneNode(true);
+    node.removeAttribute("data-icon");
+    node.classList.remove("ic-20");
+    node.classList.add(sizeClass || "ic-16");
+    return node;
   }
 
   function el(tag, opts, children) {
@@ -73,6 +85,90 @@
 
   function cuisineMenuOpen() {
     return !$("cuisine-menu").hidden;
+  }
+
+  function locationMenuOpen() {
+    return !$("location-menu").hidden;
+  }
+
+  function setLocationExpanded(open) {
+    $("location-trigger").setAttribute("aria-expanded", String(open));
+  }
+
+  function closeLocationMenu() {
+    $("location-menu").hidden = true;
+    $("location-search").value = "";
+    locationActiveIndex = -1;
+    setLocationExpanded(false);
+  }
+
+  function visibleLocationButtons() {
+    return Array.from($("location-list").querySelectorAll(".location-option"));
+  }
+
+  function highlightLocation(index) {
+    const buttons = visibleLocationButtons();
+    buttons.forEach((btn, i) => btn.classList.toggle("is-active", i === index));
+    locationActiveIndex = index;
+    if (buttons[index]) buttons[index].scrollIntoView({ block: "nearest" });
+  }
+
+  function syncLocationLabel() {
+    const value = $("location").value;
+    $("location-value").textContent = value || "Any locality";
+  }
+
+  function chooseLocation(name) {
+    $("location").value = name;
+    syncLocationLabel();
+    $("location").dispatchEvent(new Event("change", { bubbles: true }));
+    clearFormError();
+    closeLocationMenu();
+    $("location-trigger").focus();
+  }
+
+  function renderLocationMenu(filterText) {
+    const list = $("location-list");
+    clear(list);
+    const query = (filterText || "").trim().toLowerCase();
+    const selectedValue = $("location").value;
+    const choices = [{ value: "", label: "Any locality" }].concat(
+      locationOptions.map((name) => ({ value: name, label: name }))
+    );
+    const matches = choices.filter((item) => {
+      if (!query) return true;
+      return item.label.toLowerCase().indexOf(query) !== -1;
+    });
+    if (!matches.length) {
+      list.appendChild(el("li", { className: "location-empty", text: "No matching localities" }));
+    } else {
+      matches.forEach((item) => {
+        const option = el("button", {
+          className: "location-option",
+          text: item.label,
+          attrs: {
+            type: "button",
+            role: "option",
+            "aria-selected": String(item.value === selectedValue),
+          },
+        });
+        option.dataset.value = item.value;
+        option.addEventListener("mousedown", (event) => {
+          event.preventDefault();
+          chooseLocation(item.value);
+        });
+        list.appendChild(el("li", null, [option]));
+      });
+    }
+    $("location-menu").hidden = false;
+    setLocationExpanded(true);
+    const selected = matches.findIndex((item) => item.value === selectedValue);
+    highlightLocation(selected);
+  }
+
+  function openLocationMenu() {
+    closeCuisineMenu();
+    renderLocationMenu("");
   }
 
   function setCuisineExpanded(open) {
@@ -137,6 +233,7 @@
   }
 
   function openCuisineMenu(showAll) {
+    closeLocationMenu();
     renderCuisineMenu($("cuisine").value, showAll);
   }
 
@@ -182,17 +279,17 @@
   }
 
   function setInvalid(invalid) {
-    $("location").classList.toggle("is-invalid", invalid);
+    $("location-trigger").classList.toggle("is-invalid", invalid);
     $("cuisine").classList.toggle("is-invalid", invalid);
     if (invalid) {
-      $("location").setAttribute("aria-invalid", "true");
+      $("location-trigger").setAttribute("aria-invalid", "true");
       $("cuisine").setAttribute("aria-invalid", "true");
-      $("location").setAttribute("aria-describedby", "form-error");
+      $("location-trigger").setAttribute("aria-describedby", "form-error");
       $("cuisine").setAttribute("aria-describedby", "form-error");
     } else {
-      $("location").removeAttribute("aria-invalid");
+      $("location-trigger").removeAttribute("aria-invalid");
       $("cuisine").removeAttribute("aria-invalid");
-      $("location").removeAttribute("aria-describedby");
+      $("location-trigger").removeAttribute("aria-describedby");
       $("cuisine").removeAttribute("aria-describedby");
     }
   }
@@ -223,13 +320,30 @@
     }
   }
 
+  function fillCatalogFacts(meta) {
+    const places = $("fact-places");
+    const localities = $("fact-localities");
+    const cuisines = $("fact-cuisines");
+    if (places && meta.catalog_rows != null) {
+      places.textContent = Number(meta.catalog_rows).toLocaleString("en-IN");
+    }
+    if (localities && meta.locations) localities.textContent = String(meta.locations.length);
+    if (cuisines && meta.cuisines) cuisines.textContent = String(meta.cuisines.length);
+  }
+
+  function coverTone(seed) {
+    const hues = [8, 18, 28, 36, 348, 12];
+    let hash = 0;
+    const text = String(seed || "Aurelia");
+    for (let i = 0; i < text.length; i += 1) {
+      hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+    }
+    return hues[hash % hues.length];
+  }
+
   function populateForm(meta) {
-    const location = $("location");
-    meta.locations.forEach((name) => {
-      const opt = el("option", { text: name });
-      opt.value = name;
-      location.appendChild(opt);
-    });
+    fillCatalogFacts(meta);
+    locationOptions = meta.locations.slice();
 
     const datalist = $("cuisine-options");
     cuisineOptions = meta.cuisines.slice();
@@ -270,9 +384,6 @@
     rating.step = "0.5";
     rating.value = DEFAULT_MIN_RATING;
     syncRatingLabel();
-
-    $("catalog-count").textContent =
-      " · " + meta.catalog_rows.toLocaleString() + " places";
   }
 
   // ------------------------------------------------------------- results
@@ -310,7 +421,7 @@
     inFlight = loading;
     submitBtn.disabled = loading || !metaReady;
     submitDots.hidden = !loading;
-    submitLabel.textContent = loading ? "Finding places…" : "Recommend";
+    submitLabel.textContent = loading ? "Finding places…" : "Recommend places";
     submitBtn.setAttribute("aria-busy", String(loading));
     $("results").setAttribute("aria-busy", String(loading));
   }
@@ -381,7 +492,7 @@
     return el("div", { className: "skeleton" }, [
       el("div", { className: "sk-row" }, [
         el("div", { className: "sk-left" }, [
-          el("div", { className: "sk", attrs: { style: "width:28px;height:28px;border-radius:999px" } }),
+          el("div", { className: "sk", attrs: { style: "width:64px;height:64px;border-radius:16px" } }),
           el("div", { className: "sk-col" }, [
             el("div", { className: "sk", attrs: { style: "width:176px;height:20px" } }),
             el("div", { className: "sk", attrs: { style: "width:112px;height:14px" } }),
@@ -417,6 +528,7 @@
     const current = ++requestId;
     showLoading(values);
     setLoading(true);
+    $("results").scrollIntoView({ block: "start" });
     try {
       const res = await fetch(apiUrl("/api/recommendations"), {
         method: "POST",
@@ -470,7 +582,7 @@
     }
 
     const cards = $("cards");
-    data.recommendations.forEach((item, index) => cards.appendChild(renderCard(item, index + 1)));
+    data.recommendations.forEach((item) => cards.appendChild(renderCard(item)));
     show("success-state");
   }
 
@@ -528,7 +640,7 @@
     return chip;
   }
 
-  function renderCard(item, rank) {
+  function renderCard(item) {
     const nameRow = el("div", { className: "card-name-row" }, [
       el("h3", { text: item.name }),
     ]);
@@ -536,11 +648,21 @@
       nameRow.appendChild(el("span", { className: "chip-fallback", text: "Quick summary" }));
     }
 
+    const cover = el("div", { className: "card-cover", attrs: { "aria-hidden": "true" } }, [
+      icon("utensils", "ic-24"),
+    ]);
+    cover.style.setProperty(
+      "--cover-h",
+      String(coverTone((item.cuisines && item.cuisines[0]) || item.name))
+    );
+
     const title = el("div", { className: "card-title" }, [
-      el("span", { className: "rank", text: String(rank) }),
+      cover,
       el("div", null, [
         nameRow,
-        item.location ? el("p", { className: "card-locality", text: item.location }) : null,
+        item.location
+          ? el("p", { className: "card-locality" }, [icon("map-pin", "ic-16"), el("span", { text: item.location })])
+          : null,
       ]),
     ]);
 
@@ -560,13 +682,15 @@
 
     const costRow = el("div", { className: "cost-row" });
     costRow.appendChild(
-      el("span", {
-        className: "cost-text",
-        text:
-          item.cost_for_two !== null && item.cost_for_two !== undefined
-            ? "₹" + item.cost_for_two.toLocaleString() + " for two"
-            : "Cost not listed",
-      })
+      el("span", { className: "cost-text" }, [
+        icon("indian-rupee", "ic-16"),
+        el("span", {
+          text:
+            item.cost_for_two !== null && item.cost_for_two !== undefined
+              ? "₹" + item.cost_for_two.toLocaleString() + " for two"
+              : "Cost not listed",
+        }),
+      ])
     );
     if (item.budget_band) {
       costRow.appendChild(
@@ -649,12 +773,50 @@
   $("cuisine-toggle").addEventListener("click", () => {
     if (cuisineMenuOpen()) closeCuisineMenu();
     else {
+      closeLocationMenu();
       $("cuisine").focus();
       openCuisineMenu(true);
     }
   });
+  $("location-trigger").addEventListener("click", () => {
+    if (locationMenuOpen()) closeLocationMenu();
+    else openLocationMenu();
+  });
+  $("location-trigger").addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      if (!locationMenuOpen()) openLocationMenu();
+      $("location-search").focus();
+    } else if (event.key === "Escape" && locationMenuOpen()) {
+      event.preventDefault();
+      closeLocationMenu();
+    }
+  });
+  $("location-search").addEventListener("input", () => {
+    renderLocationMenu($("location-search").value);
+  });
+  $("location-search").addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      highlightLocation(Math.min(locationActiveIndex + 1, visibleLocationButtons().length - 1));
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      highlightLocation(Math.max(locationActiveIndex - 1, 0));
+    } else if (event.key === "Enter" && locationActiveIndex >= 0) {
+      const active = visibleLocationButtons()[locationActiveIndex];
+      if (active) {
+        event.preventDefault();
+        chooseLocation(active.dataset.value || "");
+      }
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      closeLocationMenu();
+      $("location-trigger").focus();
+    }
+  });
   document.addEventListener("click", (event) => {
     if (!event.target.closest(".cuisine-combo")) closeCuisineMenu();
+    if (!event.target.closest(".location-combo")) closeLocationMenu();
   });
   $("max_cost").addEventListener("input", () => {
     syncBudgetLabel();
